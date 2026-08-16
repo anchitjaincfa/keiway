@@ -342,3 +342,8 @@ input:focus, select:focus, textarea:focus { border-color: #bf5700; outline: 2px 
   .hero-title { font-size: 50px; }
   .hero-visual { justify-content: center; }
 }
+
+
+/* Preserve the hero illustration inside the institutional grid */
+.hero-visual .truck-scene { width: 470px; max-width: 100%; }
+@media (max-width: 620px) { .hero-visual .truck-scene { width: 100%; } }
