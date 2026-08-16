@@ -2,85 +2,36 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { stateRegistry } from "@/data/states";
+import { evaluateProductionMonthEligibility } from "@/lib/eligibility";
 
-type StateOutcome = {
-  name: string;
-  code: string;
-  treatment: "Research needed" | "Conditional path" | "High restriction";
-  import: string;
-  title: string;
-  registration: string;
-  roadUse: string;
-  local: string;
-  reviewed: string;
-};
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const alphaReference = new Date("2026-08-15T00:00:00.000Z");
 
-const seededStates: StateOutcome[] = [
-  {
-    name: "California",
-    code: "CA",
-    treatment: "High restriction",
-    import: "Federal production-month gate still applies.",
-    title: "Confirm the current title classification with the state authority.",
-    registration: "Do not assume a registration path from this example.",
-    roadUse: "Road-use treatment may be restricted or locally specific.",
-    local: "Ask the relevant DMV and local authority about the intended use.",
-    reviewed: "Illustrative seed · research refresh required",
-  },
-  {
-    name: "Pennsylvania",
-    code: "PA",
-    treatment: "Research needed",
-    import: "Federal production-month gate still applies.",
-    title: "Verify the title route for the exact vehicle and paperwork.",
-    registration: "Confirm current registration treatment before buying.",
-    roadUse: "Road class and municipal rules need separate verification.",
-    local: "County and municipality details can change the practical answer.",
-    reviewed: "Illustrative seed · research refresh required",
-  },
-  {
-    name: "Texas",
-    code: "TX",
-    treatment: "Conditional path",
-    import: "Federal production-month gate still applies.",
-    title: "Determine the applicable title category with an official source.",
-    registration: "Confirm the current route and any proof requirements.",
-    roadUse: "On-road use can depend on classification and road type.",
-    local: "Check county, city, and road-owner constraints for intended travel.",
-    reviewed: "Illustrative seed · research refresh required",
-  },
-];
-
-const monthNames = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-// A fixed reference prevents an SSR/client clock disagreement. A researched data
-// release should update this alongside its documented review date.
-const referenceDate = { year: 2026, month: 8 };
-const federalThreshold = { year: referenceDate.year - 25, month: referenceDate.month };
-
-function isOldEnough(year: number, month: number) {
-  return year < federalThreshold.year || (year === federalThreshold.year && month <= federalThreshold.month);
+function resultClass(status: string) {
+  if (status === "eligible") return "result-positive";
+  if (status === "needs-production-day") return "result-caution";
+  return "result-neutral";
 }
 
 export function EligibilityChecker() {
   const [year, setYear] = useState("");
   const [month, setMonth] = useState("");
-  const [stateCode, setStateCode] = useState(seededStates[0].code);
-  const selectedState = seededStates.find((item) => item.code === stateCode) ?? seededStates[0];
-  const threshold = useMemo(() => federalThreshold, []);
-  const productionMonthIsComplete = Boolean(year && month);
-  const oldEnough = productionMonthIsComplete && isOldEnough(Number(year), Number(month));
-  const years = Array.from({ length: referenceDate.year - 1988 + 1 }, (_, index) => referenceDate.year - index);
+  const [stateCode, setStateCode] = useState(stateRegistry[0]?.stateCode ?? "");
+  const selectedState = stateRegistry.find((state) => state.stateCode === stateCode) ?? stateRegistry[0];
+  const productionMonth = year && month ? year + "-" + month.padStart(2, "0") : "";
+  const result = useMemo(
+    () => productionMonth ? evaluateProductionMonthEligibility(productionMonth, alphaReference) : null,
+    [productionMonth],
+  );
+  const years = Array.from({ length: 39 }, (_, index) => 2026 - index);
 
   return (
     <div className="workflow-stack">
       <section className="workflow-card checker-card" aria-labelledby="production-month-heading">
         <div className="eyebrow-row"><span className="eyebrow">Step 1 of 2</span><span className="status-badge status-warning">Required gate</span></div>
         <h2 id="production-month-heading">Confirm the production month first.</h2>
-        <p>The federal age question is evaluated by production month, not just model year. For this alpha&apos;s fixed <strong>{monthNames[referenceDate.month - 1]} {referenceDate.year}</strong> reference date, the planning threshold is <strong>{monthNames[threshold.month - 1]} {threshold.year}</strong> or earlier. Verify the current threshold before acting.</p>
+        <p>The 25-year timing screen is modeled by production month, not model year. This alpha uses a fixed reference date of August 15, 2026 so the result is deterministic and reviewable. It is not a legal, customs, title, or registration outcome.</p>
         <div className="form-grid" role="group" aria-label="Production month">
           <label className="field-label" htmlFor="production-year">Production year
             <select id="production-year" value={year} onChange={(event) => setYear(event.target.value)}>
@@ -95,38 +46,38 @@ export function EligibilityChecker() {
             </select>
           </label>
         </div>
-        <div className={`eligibility-result ${productionMonthIsComplete ? (oldEnough ? "result-positive" : "result-caution") : "result-neutral"}`} aria-live="polite">
-          {!productionMonthIsComplete && <p><strong>Select a production month</strong> to see the first planning gate.</p>}
-          {productionMonthIsComplete && oldEnough && <p><strong>Planning signal: the selected month clears this 25-year age screen.</strong> Continue to state-specific research; this does not decide title, registration, road use, or admissibility.</p>}
-          {productionMonthIsComplete && !oldEnough && <p><strong>Planning signal: the selected month has not reached the 25-year threshold yet.</strong> Do not treat this as a purchase go-ahead; confirm the exact production date and seek qualified advice before proceeding.</p>}
+        <div className={"eligibility-result " + (result ? resultClass(result.status) : "result-neutral")} aria-live="polite">
+          {!result && <p><strong>Select a production month</strong> to assess the first planning gate.</p>}
+          {result && <p><strong>{result.explanation}</strong> {result.nextAction}</p>}
+          {result?.status === "needs-production-day" && <p className="microcopy">Because this is the anniversary month, the precise build day needs confirmation before relying on the timing screen.</p>}
         </div>
       </section>
 
-      <section className="workflow-card checker-card" aria-labelledby="state-treatment-heading">
-        <div className="eyebrow-row"><span className="eyebrow">Step 2 of 2</span><span className="status-badge status-example">Seeded examples only</span></div>
-        <h2 id="state-treatment-heading">Map the state treatment into separate questions.</h2>
-        <p className="callout-copy">These are deliberately incomplete, illustrative research records—not a nationwide registry or current legal guidance. Verify every consequential answer with current official sources and qualified professionals.</p>
+      {selectedState && <section className="workflow-card checker-card" aria-labelledby="state-treatment-heading">
+        <div className="eyebrow-row"><span className="eyebrow">Step 2 of 2</span><span className="status-badge status-example">Illustrative records only</span></div>
+        <h2 id="state-treatment-heading">Map the state into separate questions.</h2>
+        <p className="callout-copy">Each alpha card is a source-linked research starting point. It does not answer nationwide coverage, legal treatment, title eligibility, registration eligibility, or road-use permission.</p>
         <label className="field-label field-wide" htmlFor="state-treatment">Intended state
           <select id="state-treatment" value={stateCode} onChange={(event) => setStateCode(event.target.value)}>
-            {seededStates.map((item) => <option value={item.code} key={item.code}>{item.name} ({item.code})</option>)}
+            {stateRegistry.map((state) => <option value={state.stateCode} key={state.id}>{state.stateName} ({state.stateCode})</option>)}
           </select>
         </label>
         <div className="outcome-heading">
-          <div><span className="outcome-state">{selectedState.name}</span><span className="microcopy">{selectedState.reviewed}</span></div>
-          <span className={`status-badge ${selectedState.treatment === "High restriction" ? "status-danger" : selectedState.treatment === "Conditional path" ? "status-caution" : "status-warning"}`}>{selectedState.treatment}</span>
+          <div><span className="outcome-state">{selectedState.stateName}</span><span className="microcopy">Freshness: {selectedState.freshness.status} / confidence: {selectedState.freshness.confidence}</span></div>
+          <span className="status-badge status-warning">{selectedState.riskLabel.replaceAll("-", " ")}</span>
         </div>
         <dl className="outcome-matrix">
-          <div><dt>Import gate</dt><dd>{selectedState.import}</dd></div>
-          <div><dt>Title path</dt><dd>{selectedState.title}</dd></div>
-          <div><dt>Registration path</dt><dd>{selectedState.registration}</dd></div>
-          <div><dt>Road use</dt><dd>{selectedState.roadUse}</dd></div>
-          <div><dt>Local variability</dt><dd>{selectedState.local}</dd></div>
+          <div><dt>Federal timing</dt><dd>{selectedState.federalEligibility.text}</dd></div>
+          <div><dt>Title path</dt><dd>{selectedState.titlePath.posture.text}</dd></div>
+          <div><dt>Registration path</dt><dd>{selectedState.registrationPath.posture.text}</dd></div>
+          <div><dt>Road use</dt><dd>{selectedState.roadUse.posture.text}</dd></div>
+          <div><dt>Local variability</dt><dd>{selectedState.localVariability.text}</dd></div>
         </dl>
         <div className="action-row">
-          <Link className="button button-dark" href="/roadmap">Start a local checklist</Link>
-          <Link className="text-link" href="/calculator">Model an illustrative budget</Link>
+          <Link className="button button-dark" href={"/states/" + selectedState.slug}>Open source trail</Link>
+          <Link className="text-link" href="/roadmap">Start a local checklist</Link>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }
