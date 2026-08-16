@@ -56,7 +56,7 @@ export function EligibilityChecker() {
       {selectedState && <section className="workflow-card checker-card" aria-labelledby="state-treatment-heading">
         <div className="eyebrow-row"><span className="eyebrow">Step 2 of 2</span><span className="status-badge status-example">Illustrative records only</span></div>
         <h2 id="state-treatment-heading">Map the state into separate questions.</h2>
-        <p className="callout-copy">Each alpha card is a source-linked research starting point. It does not answer nationwide coverage, legal treatment, title eligibility, registration eligibility, or road-use permission.</p>
+        <p className="callout-copy">This selector contains exactly five illustrative alpha records: CA, FL, ME, TX, and WA. Each card is a source-linked research starting point; no selection, or silence for another state, is an outcome or a nationwide answer.</p>
         <label className="field-label field-wide" htmlFor="state-treatment">Intended state
           <select id="state-treatment" value={stateCode} onChange={(event) => setStateCode(event.target.value)}>
             {stateRegistry.map((state) => <option value={state.stateCode} key={state.id}>{state.stateName} ({state.stateCode})</option>)}
