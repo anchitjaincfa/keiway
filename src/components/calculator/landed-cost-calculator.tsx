@@ -63,7 +63,7 @@ export function LandedCostCalculator() {
 
       <aside className="workflow-card calculator-results" aria-labelledby="scenario-results-heading">
         <span className="eyebrow">Your planning range</span>
-        <h2 id="scenario-results-heading">Three scenarios, not a quote.</h2>
+        <h2 id="scenario-results-heading">Three scenarios, not a quote.</h2><p className="microcopy">Illustrative model only: the number below is not a customs value, broker quote, tax calculation, or registration estimate. Confirm every quote-required line item and local rate before purchase.</p>
         {!estimate && <p className="notice-strip">Correct the input above to see a scenario range.</p>}
         {estimate && <>
           <div className="scenario-stack" aria-live="polite" aria-atomic="true">
