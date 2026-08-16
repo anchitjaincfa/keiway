@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { stateRegistry } from "@/data/states";
 import { evaluateProductionMonthEligibility } from "@/lib/eligibility";
+import type { StateCode } from "@/lib/types";
 
 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const alphaReference = new Date("2026-08-15T00:00:00.000Z");
@@ -58,7 +59,7 @@ export function EligibilityChecker() {
         <h2 id="state-treatment-heading">Map the state into separate questions.</h2>
         <p className="callout-copy">This selector contains exactly five illustrative alpha records: CA, FL, ME, TX, and WA. Each card is a source-linked research starting point; no selection, or silence for another state, is an outcome or a nationwide answer.</p>
         <label className="field-label field-wide" htmlFor="state-treatment">Intended state
-          <select id="state-treatment" value={stateCode} onChange={(event) => setStateCode(event.target.value)}>
+          <select id="state-treatment" value={stateCode} onChange={(event) => setStateCode(event.target.value as StateCode)}>
             {stateRegistry.map((state) => <option value={state.stateCode} key={state.id}>{state.stateName} ({state.stateCode})</option>)}
           </select>
         </label>
