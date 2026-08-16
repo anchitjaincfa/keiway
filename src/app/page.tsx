@@ -17,7 +17,7 @@ export default function HomePage() {
           <h1 className="hero-title">Know the road <em>before</em> you import.</h1>
           <p>KeiWay makes the decisions around a Japanese kei truck more legible: eligibility, state treatment, landed cost, documents, and the right moment to bring in a qualified professional.</p>
           <div className="hero-actions">
-            <Link className="button button-dark" href="/check">Check your path <span aria-hidden="true">-></span></Link>
+            <Link className="button button-dark" href="/check">Check your path <span aria-hidden="true">&rarr;</span></Link>
             <Link className="button button-light" href="/states">Explore the registry</Link>
           </div>
           <div className="proof-row" aria-label="Product trust principles">
@@ -52,7 +52,7 @@ export default function HomePage() {
               <span className="route-number">{route.number}</span>
               <h3>{route.title}</h3>
               <p>{route.body}</p>
-              <span>{route.label} -></span>
+              <span>{route.label} &rarr;</span>
             </Link>
           ))}
         </div>
@@ -74,7 +74,7 @@ export default function HomePage() {
 
       <section className="cta-strip">
         <h2>Start with the one fact that changes the whole plan: when was your truck produced?</h2>
-        <Link className="button button-dark" href="/check">Check eligibility -></Link>
+        <Link className="button button-dark" href="/check">Check eligibility &rarr;</Link>
       </section>
     </PageShell>
   );
