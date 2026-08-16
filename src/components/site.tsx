@@ -25,6 +25,16 @@ export function BrandMark() {
 export function SiteHeader() {
   return (
     <header className="site-header">
+      <div className="utility-bar">
+        <div className="utility-shell">
+          <span>Kei truck import research</span>
+          <div>
+            <Link href="/resources">Methodology</Link>
+            <Link href="/ops">Data status</Link>
+            <Link href="/accessibility">Accessibility</Link>
+          </div>
+        </div>
+      </div>
       <div className="nav-shell">
         <BrandMark />
         <nav className="site-nav" aria-label="Primary navigation">
