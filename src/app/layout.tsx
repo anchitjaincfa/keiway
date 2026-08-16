@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "@/components/site";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "KeiWay | Know the road before you import", template: "%s | KeiWay" },
   description: "A compliance-first planning workspace for buying, importing, and registering Japanese kei trucks in the United States.",
-  metadataBase: new URL("https://keiway.vercel.app"),
+  metadataBase: getSiteUrl(),
   openGraph: {
     type: "website",
     title: "KeiWay | Know the road before you import",
