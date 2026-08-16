@@ -127,10 +127,17 @@ export interface CostScenarioResult {
   lineItems: CostLineItem[];
 }
 
+export interface ResolvedCostCalculatorInput {
+  purchasePriceUsd: number;
+  stateTaxRate: number;
+  dutyRateOverride: number | null;
+  titleRegistrationAllowanceUsd: number | null;
+}
+
 export interface LandedCostEstimate {
   modelVersion: string;
   calculatedAt: string;
-  input: Required<CostCalculatorInput>;
+  input: ResolvedCostCalculatorInput;
   ranges: Record<CostScenario, CostScenarioResult>;
   assumptions: string[];
   inclusions: string[];
